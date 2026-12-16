@@ -1,0 +1,18 @@
+[package]
+name = "business-policy-lookup"
+version = "0.1.0"
+edition = "2024"
+description = "Read-only MCP lookup for which business policy applies at a date and scope"
+license = "MIT"
+repository = "https://github.com/yeturis/business-policy-lookup"
+publish = false
+
+[dependencies]
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "serde"] }
+rmcp = { version = "=3.15.0", default-features = false, features = ["macros", "server", "transport-io"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt"] }
+
+[dev-dependencies]
+rmcp = { version = "=3.15.0", default-features = false, features = ["transport-child-process"] }

@@ -1,0 +1,52 @@
+{
+  "teams": ["sales", "engineering"],
+  "regions": ["us", "ca", "gb"],
+  "sources": [
+    { "id": "finance-policy", "title": "Synthetic finance expense policy", "priority": 20 },
+    { "id": "sales-sop", "title": "Synthetic sales travel SOP", "priority": 10 },
+    { "id": "finance-bulletin", "title": "Synthetic finance travel bulletin", "priority": 20 },
+    { "id": "team-chat", "title": "Synthetic team chat", "priority": null }
+  ],
+  "rules": [
+    {
+      "id": "base-us-meal", "topic": "domestic-meal-expense", "source": "finance-policy",
+      "locator": "expense-sources.md#baseline-us-meals",
+      "region": "us", "effective_from": "2025-01-01", "recorded_on": "2025-01-01",
+      "limit": { "minor_units": 5000, "currency": "USD" }
+    },
+    {
+      "id": "sales-us-update", "topic": "domestic-meal-expense", "source": "finance-policy",
+      "locator": "expense-sources.md#us-sales-update",
+      "team": "sales", "region": "us", "effective_from": "2025-07-01", "recorded_on": "2025-07-10",
+      "limit": { "minor_units": 6500, "currency": "USD" },
+      "supersedes": ["base-us-meal"]
+    },
+    {
+      "id": "sales-sop-meal", "topic": "domestic-meal-expense", "source": "sales-sop",
+      "locator": "expense-sources.md#sales-sop",
+      "team": "sales", "region": "us", "effective_from": "2025-07-01", "recorded_on": "2025-07-15",
+      "limit": { "minor_units": 8500, "currency": "USD" }
+    },
+    {
+      "id": "chat-us-meal", "topic": "domestic-meal-expense", "source": "team-chat",
+      "locator": "expense-sources.md#us-chat",
+      "team": "sales", "region": "us", "effective_from": "2025-08-01", "recorded_on": "2025-08-01",
+      "limit": { "minor_units": 10000, "currency": "USD" }
+    },
+    {
+      "id": "bulletin-us-meal", "topic": "domestic-meal-expense", "source": "finance-bulletin",
+      "locator": "expense-sources.md#us-finance-bulletin",
+      "team": "sales", "region": "us", "effective_from": "2025-10-01", "effective_until": "2025-11-01",
+      "recorded_on": "2025-09-20", "limit": { "minor_units": 7500, "currency": "USD" }
+    },
+    {
+      "id": "chat-ca-meal", "topic": "domestic-meal-expense", "source": "team-chat",
+      "locator": "expense-sources.md#canada-chat",
+      "team": "sales", "region": "ca", "effective_from": "2025-01-01", "recorded_on": "2025-08-01",
+      "limit": { "minor_units": 8000, "currency": "CAD" }
+    }
+  ],
+  "withdrawals": [
+    { "rule": "bulletin-us-meal", "recorded_on": "2025-10-20" }
+  ]
+}
