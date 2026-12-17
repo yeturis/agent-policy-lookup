@@ -49,7 +49,10 @@ impl ServerHandler for PolicyLookup {
 async fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let [path] = args.as_slice() else {
-        return Err("Usage: business-policy-lookup <corpus.json>".into());
+        return Err(
+            "Usage: business-policy-lookup <corpus.json> | agent-policy-lookup <corpus.json>"
+                .into(),
+        );
     };
     let corpus = Corpus::from_json(&std::fs::read_to_string(path)?)?;
     PolicyLookup {

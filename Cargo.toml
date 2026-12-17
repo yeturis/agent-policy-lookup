@@ -7,6 +7,14 @@ license = "MIT"
 repository = "https://github.com/yeturis/agent-policy-lookup"
 publish = false
 
+[[bin]]
+name = "agent-policy-lookup"
+path = "src/main.rs"
+
+[[bin]]
+name = "business-policy-lookup"
+path = "src/main.rs"
+
 [dependencies]
 chrono = { version = "0.4.46", default-features = false, features = ["clock", "serde"] }
 rmcp = { version = "=3.15.0", default-features = false, features = ["macros", "server", "transport-io"] }

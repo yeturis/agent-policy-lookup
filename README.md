@@ -33,14 +33,17 @@ Requires Rust with Cargo.
 cargo build --locked
 ```
 
-Register the binary using stdio and give it the absolute path to the bundled JSON snapshot:
+The build produces the compatibility name `business-policy-lookup` and the
+repository-matching `agent-policy-lookup` name. They expose the same MCP server.
+Register either binary using stdio and give it the absolute path to the bundled
+JSON snapshot:
 
 ```json
 {
   "mcpServers": {
-    "business-policy-lookup": {
+    "agent-policy-lookup": {
       "type": "stdio",
-      "command": "C:\\path\\to\\target\\debug\\business-policy-lookup.exe",
+      "command": "C:\\path\\to\\target\\debug\\agent-policy-lookup.exe",
       "args": ["C:\\path\\to\\fixtures\\expense-policy.json"]
     }
   }

@@ -118,49 +118,54 @@ fn validates_metadata_and_rejects_unauthorized_supersession() {
 
 #[tokio::test]
 async fn mcp_exposes_one_discoverable_read_only_tool() {
-    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_business-policy-lookup"));
-    command.arg(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/fixtures/expense-policy.json"
-    ));
-    let client = ().serve(TokioChildProcess::new(command).unwrap()).await.unwrap();
-    let tools = client.list_all_tools().await.unwrap();
-    let [tool] = tools.as_slice() else {
-        panic!("expected one MCP tool")
-    };
-    assert_eq!(tool.name, TOOL);
-    assert_eq!(
-        tool.annotations.as_ref().and_then(|a| a.read_only_hint),
-        Some(true)
-    );
-    assert!(
-        tool.description
-            .as_deref()
+    for binary in [
+        env!("CARGO_BIN_EXE_business-policy-lookup"),
+        env!("CARGO_BIN_EXE_agent-policy-lookup"),
+    ] {
+        let mut command = tokio::process::Command::new(binary);
+        command.arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/fixtures/expense-policy.json"
+        ));
+        let client = ().serve(TokioChildProcess::new(command).unwrap()).await.unwrap();
+        let tools = client.list_all_tools().await.unwrap();
+        let [tool] = tools.as_slice() else {
+            panic!("expected one MCP tool")
+        };
+        assert_eq!(tool.name, TOOL);
+        assert_eq!(
+            tool.annotations.as_ref().and_then(|a| a.read_only_hint),
+            Some(true)
+        );
+        assert!(
+            tool.description
+                .as_deref()
+                .unwrap()
+                .contains("reimbursement cap")
+        );
+
+        let result = client
+            .call_tool(CallToolRequestParams::new(TOOL).with_arguments(object!({
+                "topic": "domestic-meal-expense", "team": "sales", "region": "us",
+                "effective_on": "2025-08-15", "known_on": "2025-08-16"
+            })))
+            .await
             .unwrap()
-            .contains("reimbursement cap")
-    );
+            .structured_content
+            .unwrap();
+        assert_eq!(result["limit"]["minor_units"], 6500);
+        assert_eq!(
+            result["controlling"][0]["locator"],
+            "expense-sources.md#us-sales-update"
+        );
 
-    let result = client
-        .call_tool(CallToolRequestParams::new(TOOL).with_arguments(object!({
-            "topic": "domestic-meal-expense", "team": "sales", "region": "us",
-            "effective_on": "2025-08-15", "known_on": "2025-08-16"
-        })))
-        .await
-        .unwrap()
-        .structured_content
-        .unwrap();
-    assert_eq!(result["limit"]["minor_units"], 6500);
-    assert_eq!(
-        result["controlling"][0]["locator"],
-        "expense-sources.md#us-sales-update"
-    );
-
-    let unsupported = client
-        .call_tool(CallToolRequestParams::new(TOOL).with_arguments(object!({
-            "topic": "domestic-meal-expense", "team": "sales", "region": "us",
-            "effective_on": "2025-08-15", "priority": 50
-        })))
-        .await;
-    assert!(unsupported.is_err() || unsupported.unwrap().is_error == Some(true));
-    client.cancel().await.unwrap();
+        let unsupported = client
+            .call_tool(CallToolRequestParams::new(TOOL).with_arguments(object!({
+                "topic": "domestic-meal-expense", "team": "sales", "region": "us",
+                "effective_on": "2025-08-15", "priority": 50
+            })))
+            .await;
+        assert!(unsupported.is_err() || unsupported.unwrap().is_error == Some(true));
+        client.cancel().await.unwrap();
+    }
 }
