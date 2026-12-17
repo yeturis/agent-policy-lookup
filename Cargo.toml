@@ -2,9 +2,9 @@
 name = "business-policy-lookup"
 version = "0.1.0"
 edition = "2024"
-description = "Read-only MCP lookup for which business policy applies at a date and scope"
+description = "Agent Policy Lookup: resolve applicable business rules by authority, scope, and date"
 license = "MIT"
-repository = "https://github.com/yeturis/business-policy-lookup"
+repository = "https://github.com/yeturis/agent-policy-lookup"
 publish = false
 
 [dependencies]
